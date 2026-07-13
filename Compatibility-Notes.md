@@ -1,0 +1,81 @@
+# Compatibility Notes
+
+EDHM was written against **classic 3Dmigoto ~1.4.5** behaviour. This project starts from **XXMI (2Dmigoto)** and bridges gaps so EDHM inis/shaders keep working **without EDHM code changes**.
+
+Design notes in-repo: `patches/0001-edhm-xxmi-compat.md`.
+
+---
+
+## Kept from XXMI (intentional)
+
+- Stereo feature strip (2Dmigoto); stubs return false/0  
+- Performance-oriented refactors (hash maps, hunting opts when enabled, etc.)  
+- Resource pools, UTF-8 namespaces, VS2022 toolset  
+- Slim solution (no injector / D3DCompiler proxies on `develop`)
+
+---
+
+## Bridged classic behaviours
+
+### 1. Early include load
+
+| | |
+|--|--|
+| **Problem** | XXMI default `skip_early_includes_load=true` deferred EDHM-ini |
+| **Symptom** | Missing TextureOverrides / constants until delayed reload |
+| **Fix** | Default **`false`** (classic). Set `true` only for XXMI-launcher-style boot |
+
+### 2. TextureOverride hash vs fuzzy precedence
+
+| | |
+|--|--|
+| **Problem** | XXMI applied fuzzy matches even when hash matches existed |
+| **Symptom** | Wrong `filter_index` → wrong/missing HUD colours |
+| **Fix** | Classic: hash match wins alone |
+| **Opt-in XXMI dual-match** | `fuzzy_match_alongside_hash=1` under `[Rendering]` |
+
+### 3. `auto_refresh_file_to_monitor`
+
+| | |
+|--|--|
+| **EDHM** | `auto_refresh_file_to_monitor=EDHM-ini/ThemeSettings.json` |
+| **Fix** | Watch mtime; schedule `ReloadConfig` (does not parse JSON — UI must write inis) |
+
+### 4. InputLayout wrapper safety
+
+XXMI wraps layouts; unwrap uses private data instead of unchecked casts.
+
+---
+
+## Stereo
+
+```ini
+[Rendering]
+stereo_params = -1
+```
+
+EDHM already disables StereoParams. 2Dmigoto does not restore 3D Vision.
+
+---
+
+## What we did **not** take from bo3b 1.4.9 wholesale
+
+1.4.9 is largely tooling + third-party bumps; useful crash fixes (e.g. ShaderRegex typo) are already in XXMI. Merging full 1.4.9 would reintroduce conflict with 2Dmigoto/XXMI. See project discussion / upstream history.
+
+---
+
+## Smoke test after DLL swap
+
+1. Replace only `d3d11.dll` in a known-good EDHM tree.  
+2. Launch: panels, shield, radar, menus recolor as stock EDHM DLL.  
+3. F11 / EDHM_UI theme apply.  
+4. Optional: theme apply without F11 (auto-refresh).  
+5. Check `d3d11_log.txt` if logging enabled.
+
+---
+
+## Related
+
+- [EDHM Integration](EDHM-Integration)
+- [ShaderFixes & Overrides](ShaderFixes-and-Overrides)
+- [Troubleshooting](Troubleshooting)

@@ -1,0 +1,65 @@
+# Troubleshooting
+
+## HUD colours wrong or “original” Elite look
+
+| Check | Action |
+|-------|--------|
+| Correct DLL? | Confirm file version / release tag |
+| Includes loaded? | Ensure `EDHM-ini` present; don’t set `skip_early_includes_load=1` unless intentional |
+| ShaderFixes present? | Folder next to DLL; names match `shader_hash=3dmigoto` |
+| `ini_params` / `stereo_params` | EDHM expects `120` and `-1` |
+| Fuzzy vs hash | Leave `fuzzy_match_alongside_hash` off unless testing XXMI dual-match |
+| Reload | F11 / auto-refresh / restart game |
+
+## Shaders “not applying”
+
+1. Hunting dump vs filename hash mismatch.  
+2. Assembly failed — enable logging, check log for assembler errors.  
+3. `assemble_signature_comments` / `patch_assembly_cb_offsets` off.  
+4. Wrong stage suffix (`-ps` vs `-vs`).  
+
+## Theme UI changes don’t apply
+
+1. EDHM_UI must write **ini** files, not only JSON.  
+2. F11 / `reload_config`.  
+3. `auto_refresh_file_to_monitor` path relative to DLL; file must exist and change mtime.  
+4. Some settings still need full restart.
+
+## Crash on boot
+
+1. x64 vs x86 DLL.  
+2. Missing `d3dcompiler_47.dll` for compile paths / some features.  
+3. Bad ini syntax — try stock EDHM `d3dx.ini`.  
+4. Enable `calls=1` / `debug=1` briefly and inspect `d3d11_log.txt`.  
+
+## Linux / Proton
+
+- Use **Windows** DLL in the **Proton prefix** game directory.  
+- Confirm case-sensitive paths if you copy from Linux FS.  
+- Overlay / input may differ under Proton; hunting keys can conflict with Steam.
+
+## Build failures
+
+| Issue | Hint |
+|-------|------|
+| No solution on `main` | Use `develop` until full merge |
+| Toolset | VS2022 v143 |
+| Post-build CopyToGames | Optional; stub `CopyToGames.bat` is enough for CI |
+| LFS | `git lfs install` for vendor DLLs |
+
+## Performance
+
+- Keep `hunting=0` for play.  
+- Avoid frame analysis during normal sessions.  
+- XXMI soft-hunting coercion may keep light paths; still faster than full hunting=1.
+
+## Getting help
+
+- Open a [GitHub Issue](https://github.com/Fenris159/EDHM_2DMigoto/issues) with: branch/tag, log excerpt, whether stock EDHM DLL works, Elite version.  
+- EDHM gameplay/theme support: [EDHM Discord](https://discord.gg/KTYgJegfYw) / EDHM repo.
+
+## Related
+
+- [Compatibility Notes](Compatibility-Notes)
+- [Building](Building)
+- [Shader Hunting](Shader-Hunting)
