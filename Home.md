@@ -14,6 +14,7 @@ Developer documentation for **[EDHM_2DMigoto](https://github.com/Fenris159/EDHM_
 | Ship a release | [Releasing & CI](Releasing-and-CI) |
 | Configure `d3dx.ini` | [Configuration Reference](Configuration-Reference) |
 | Find / dump shaders | [Shader Hunting](Shader-Hunting) |
+| Full hunting dumps (`export_hlsl=3`, …) | [Advanced Hunting & Export](Advanced-Hunting-and-Export) *(optional / advanced)* |
 | Write ShaderFixes & overrides | [ShaderFixes & Overrides](ShaderFixes-and-Overrides) |
 | Capture a frame | [Frame Analysis](Frame-Analysis) |
 | Match EDHM’s expectations | [EDHM Integration](EDHM-Integration) |
