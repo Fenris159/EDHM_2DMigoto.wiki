@@ -37,4 +37,5 @@ Large on-disk footprint under the analysis path (see log / `d3dx.ini` for path).
 ## Related
 
 - [Shader Hunting](Shader-Hunting)
+- [Advanced Hunting & Export](Advanced-Hunting-and-Export) — continuous shader export (`export_hlsl`, etc.)
 - [Troubleshooting](Troubleshooting)

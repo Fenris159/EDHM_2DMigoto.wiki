@@ -37,10 +37,11 @@ Developer documentation for **[EDHM_2DMigoto](https://github.com/Fenris159/EDHM_
 ### 3Dmigoto / 2Dmigoto features
 9. [Configuration Reference](Configuration-Reference)
 10. [Shader Hunting](Shader-Hunting)
-11. [ShaderFixes & Overrides](ShaderFixes-and-Overrides)
-12. [Frame Analysis](Frame-Analysis)
-13. [Troubleshooting](Troubleshooting)
-14. [Credits & License](Credits-and-License)
+11. [Advanced Hunting & Export](Advanced-Hunting-and-Export) *(optional)*
+12. [ShaderFixes & Overrides](ShaderFixes-and-Overrides)
+13. [Frame Analysis](Frame-Analysis)
+14. [Troubleshooting](Troubleshooting)
+15. [Credits & License](Credits-and-License)
 
 ## What this project is
 

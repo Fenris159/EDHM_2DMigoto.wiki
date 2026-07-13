@@ -151,6 +151,7 @@ EDHM stock configs typically leave region hashing **off**.
 
 ## Related
 
+- [Advanced Hunting & Export](Advanced-Hunting-and-Export) — optional `export_hlsl=3` and complete dump workflow  
 - [Frame Analysis](Frame-Analysis)
 - [ShaderFixes & Overrides](ShaderFixes-and-Overrides)
 - [Configuration Reference](Configuration-Reference)

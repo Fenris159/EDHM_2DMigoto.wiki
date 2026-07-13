@@ -135,8 +135,8 @@ dump_usage=1
 | `disassemble_undecipherable_custom_data` | Assembly/disasm compatibility |
 | `patch_assembly_cb_offsets` | Assembly CB offset patching |
 | `cache_shaders` | Persist compiled replacements (`0` in stock EDHM) |
-| `export_hlsl` / `export_shaders` / `export_fixed` | Optional hunting exports (stock EDHM uses `0`; change only locally if you want dumps) |
-| `dump_usage` | Writes **`ShaderUsage.txt`** in the product folder when enabled |
+| `export_hlsl` / `export_shaders` / `export_fixed` | **Advanced** hunting dumps — see [Advanced Hunting & Export](Advanced-Hunting-and-Export) (`export_hlsl=3` = fullest HLSL+ASM set; stock EDHM uses `0`) |
+| `dump_usage` | Writes **`ShaderUsage.txt`** (EDHM often leaves this on) |
 | `track_region_hashes` | XXMI: IB/VB region hashing (off unless set) |
 | `track_implicit_index_buffers` | Help CTO with implicit IB rebinds |
 | `allow_buffer_resize` | XXMI-style buffer size overrides |
@@ -148,7 +148,8 @@ Stock EDHM root `d3dx.ini` embeds many **`[ShaderOverride-*]`**, fuzzy **`[Textu
 
 ## `[Hunting]`
 
-See **[Shader Hunting](Shader-Hunting)** for keys, modes, and key bindings.
+See **[Shader Hunting](Shader-Hunting)** for keys, modes, and key bindings.  
+For continuous export dumps (`export_hlsl=3`, etc.), see **[Advanced Hunting & Export](Advanced-Hunting-and-Export)** (optional advanced).
 
 ---
 
