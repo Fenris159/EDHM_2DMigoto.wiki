@@ -27,10 +27,13 @@
 
 ## Crash on boot
 
-1. x64 vs x86 DLL.  
-2. Missing `d3dcompiler_47.dll` for compile paths / some features.  
-3. Bad ini syntax — try stock EDHM `d3dx.ini`.  
-4. Enable `calls=1` / `debug=1` briefly and inspect `d3d11_log.txt`.  
+1. Wrong product folder (must be Odyssey product root with `EliteDangerous64.exe`).  
+2. x64 vs x86 DLL.  
+3. Missing `d3dcompiler_47.dll`.  
+4. Accidentally replaced **`dxgi.dll`** (ReShade) instead of **`d3d11.dll`**.  
+5. Broken junction for `EDHM-ini` / `ShaderFixes` (EDHM_UI).  
+6. Bad ini syntax — try stock EDHM `d3dx.ini` includes.  
+7. Enable `calls=1` / `debug=1` briefly and inspect `d3d11_log.txt` if created.  
 
 ## Linux / Proton
 

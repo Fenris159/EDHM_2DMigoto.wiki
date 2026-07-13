@@ -119,25 +119,31 @@ disassemble_undecipherable_custom_data = 1
 patch_assembly_cb_offsets = 1
 export_fixed=0
 export_shaders=0
-export_hlsl=0
+export_hlsl=0          ; live hunting installs may use 3 (see below)
 dump_usage=1
 ```
 
 | Key | Meaning |
 |-----|---------|
 | `shader_hash` | `3dmigoto` (FNV) — must match how ShaderFixes filenames were produced |
-| `override_directory` | Folder for replacement shaders (default `ShaderFixes`) |
-| `cache_directory` | Compiled/cache output |
+| `override_directory` | Folder for replacement shaders (`ShaderFixes`) |
+| `cache_directory` | Runtime cache (`ShaderCache/`; often hundreds of `*_replace.txt` while hunting) |
+| `storage_directory` | `ShaderFromGame` — may be **absent** until something is exported |
 | `stereo_params` | **-1** disables StereoParams resource (EDHM / 2Dmigoto) |
 | `ini_params` | Texture slot for IniParams (**120** for EDHM shaders) |
 | `assemble_signature_comments` | Needed for many assembly fixes |
+| `disassemble_undecipherable_custom_data` | Assembly/disasm compatibility |
 | `patch_assembly_cb_offsets` | Assembly CB offset patching |
-| `cache_shaders` | Persist compiled replacements |
+| `cache_shaders` | Persist compiled replacements (`0` in stock EDHM) |
+| `export_hlsl` | `0` = off; **`3`** = aggressive HLSL export while hunting (common on dev machines) |
+| `export_shaders` / `export_fixed` | Binary/fixed export toggles |
+| `dump_usage` | Writes **`ShaderUsage.txt`** in the product folder when enabled |
 | `track_region_hashes` | XXMI: IB/VB region hashing (off unless set) |
 | `track_implicit_index_buffers` | Help CTO with implicit IB rebinds |
 | `allow_buffer_resize` | XXMI-style buffer size overrides |
 | `fuzzy_match_alongside_hash` | **EDHM_2DMigoto:** default **false** (classic); set `1` for XXMI dual fuzzy+hash |
 
+EDHM root `d3dx.ini` also embeds many **`[ShaderOverride-*]`**, fuzzy **`[TextureOverride-*]`**, and **`[Preset*]`** sections directly; includes add even more under `EDHM-ini/`.
 ---
 
 ## `[Hunting]`

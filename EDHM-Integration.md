@@ -16,29 +16,46 @@ EDHM should **not** need code changes when swapping DLLs if compatibility holds.
 
 ---
 
-## Folder contract
+## Folder contract (Odyssey product root)
+
+Everything below lives next to **`EliteDangerous64.exe`** under the Odyssey product folder (e.g. `Products/elite-dangerous-odyssey-64/`), not only under a generic Steam “Elite Dangerous” root.
 
 ```text
-d3d11.dll
-d3dcompiler_47.dll      ← Microsoft redist (usually from EDHM package)
-d3dx.ini
-EDHM-ini/
+EliteDangerous64.exe
+d3d11.dll                 ← this project / stock 3Dmigoto
+d3dcompiler_47.dll        ← Microsoft redist (from EDHM package / SDK)
+d3dx.ini                  ← master config (includes + some overrides)
+EDHM-ini/                 ← often a **junction** (EDHM_UI)
   Startup-Profile.ini
   Advanced.ini
   35aac.ini
   SuitHud.ini
   XML-Profile.ini
-  DevMode/Dev.ini
-  ThemeSettings.json    ← UI theme store / reload signal
+  ThemeSettings.json      ← UI theme store / auto-refresh signal
+  DevMode/
+    Dev.ini               ← hunting=0, F11 reload (default play)
+    Dev-full.ini          ← hunting=1, custom hunt keys (dev)
   3rdPartyMods/
-ShaderFixes/
-  ********-ps.txt
-  ********-vs.txt
-  …
+ShaderFixes/              ← often a **junction** (EDHM_UI)
+  <hash>-ps.txt / -vs.txt
+  (optional hunting sidecars: *.workingasm, *_replace.txt, …)
+ShaderCache/              ← runtime (exports / hunting); may be large
+ShaderUsage.txt           ← when dump_usage=1
+[optional] dxgi.dll + ReShade.ini   ← ReShade stack; not part of this repo
+EDHM-Uninstall.bat
 ```
 
-`[Loader]` targets **`EliteDangerous64.exe`**.
+`[Loader]` targets **`EliteDangerous64.exe`** with **`module = d3d11.dll`**.
 
+### Include chain (typical EDHM)
+
+Master `d3dx.ini` `[Include]` order is commonly:
+
+1. `include_recursive = EDHM-ini/3rdPartyMods`
+2. `SuitHud.ini`, `35aac.ini`, `Startup-Profile.ini`, `XML-Profile.ini`, `Advanced.ini`
+3. **DevMode** — either `DevMode/Dev.ini` (play) **or** `DevMode/Dev-full.ini` (hunting / development)
+
+The root `d3dx.ini` itself still holds many `ShaderOverride` / fuzzy `TextureOverride` / `Preset*` sections **plus** the structural `[Logging]` / `[System]` / `[Rendering]` blocks.
 ---
 
 ## Ini mechanisms EDHM depends on
@@ -59,11 +76,12 @@ ShaderFixes/
 ## EDHM_UI theme apply (simplified)
 
 1. Write constants into profile inis (`Startup-Profile.ini`, `Advanced.ini`, …).  
-2. Write **`EDHM-ini/ThemeSettings.json`**.  
-3. Optionally send **F11** (`reload_config` / `reload_fixes`).  
+2. Write **`EDHM-ini/ThemeSettings.json`** (often large; UI-managed).  
+3. Optionally send **F11** (`reload_config` / `reload_fixes` — bound in DevMode).  
 
 With this DLL, step 2 alone can trigger reload via mtime monitoring (see [Compatibility Notes](Compatibility-Notes)).
 
+Junction layout: UI may keep the real files outside the game tree and junction them in; packaging tools should follow the junction names, not hard-code a single absolute path.
 ---
 
 ## Consuming builds of this repo

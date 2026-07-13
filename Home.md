@@ -53,6 +53,7 @@ Developer documentation for **[EDHM_2DMigoto](https://github.com/Fenris159/EDHM_
 
 Platform: **Windows x64** natively; **Linux via Proton/Wine** (same Win32/D3D11 stack as EDHM under Proton).
 
+**Install location:** EDHM + `d3d11.dll` live in the **Odyssey product folder** next to `EliteDangerous64.exe` (not the Steam library root alone). See [Getting Started](Getting-Started).
 ## Source code vs wiki
 
 | Location | Content |

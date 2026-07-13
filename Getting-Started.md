@@ -13,31 +13,49 @@ EDHM is **powered by 3Dmigoto-class `d3d11.dll`**. EDHM_2DMigoto produces a comp
 
 1. Install EDHM (and optionally EDHM_UI) as documented by those projects.
 2. Download **`d3d11.dll`** from [EDHM_2DMigoto Releases](https://github.com/Fenris159/EDHM_2DMigoto/releases) (or use `vendor/edhm-runtime/` after clone with Git LFS).
-3. **Back up** the existing `d3d11.dll` next to Elite Dangerous.
-4. Replace **only** `d3d11.dll`.
+3. **Back up** the existing `d3d11.dll` in the **Odyssey product folder**.
+4. Replace **only** `d3d11.dll` (do **not** replace `dxgi.dll` if ReShade or another injector owns it).
 5. Keep EDHM’s **`d3dcompiler_47.dll`**, `d3dx.ini`, `EDHM-ini/`, and `ShaderFixes/` unchanged.
 
-Typical game folder (simplified):
+### Actual Odyssey install layout (product root)
+
+Migoto/EDHM files sit in the **Odyssey product directory** next to the game EXE — not under a nested `Win64` tree and not in the Steam “Elite Dangerous” root alone. Typical names:
 
 ```text
-…/Elite Dangerous/
-  d3d11.dll                 ← from EDHM_2DMigoto
-  d3dcompiler_47.dll        ← Microsoft redistributable (from EDHM / SDK)
-  d3dx.ini                  ← from EDHM
-  EDHM-ini/                 ← from EDHM
-  ShaderFixes/              ← from EDHM
+…/Products/elite-dangerous-odyssey-64/     ← product root
   EliteDangerous64.exe
+  d3d11.dll                 ← 3Dmigoto / EDHM_2DMigoto
+  d3dcompiler_47.dll        ← Microsoft redistributable (EDHM / SDK)
+  d3dx.ini                  ← EDHM master config
+  EDHM-ini/                 ← often a **junction** (EDHM_UI managed)
+  ShaderFixes/              ← often a **junction** (EDHM_UI managed)
+  ShaderCache/              ← created at runtime (export / hunting dumps)
+  ShaderUsage.txt           ← when dump_usage=1
+  dxgi.dll                  ← often **ReShade** (or similar), NOT 3Dmigoto’s d3d11
+  ReShade.ini               ← if ReShade is installed
+  EDHM-Uninstall.bat
 ```
 
-EDHM’s `[Loader]` section targets `EliteDangerous64.exe` and `module = d3d11.dll`.
+`[Loader]` in EDHM’s `d3dx.ini`:
+
+```ini
+module = d3d11.dll
+target = EliteDangerous64.exe
+```
+
+**EDHM_UI** commonly installs `EDHM-ini` and `ShaderFixes` as **directory junctions** pointing at a managed data location. Treat those names as the API; do not assume they are plain local folders.
+
+**Coexistence:** ReShade (or other tools) may provide **`dxgi.dll`** in the same folder. 3Dmigoto’s product here is **`d3d11.dll`**. Do not overwrite `dxgi.dll` when swapping EDHM_2DMigoto builds unless you know what owns it.
+
+**Stock vs live DLL versions:** Official EDHM GitHub zips have shipped **3Dmigoto 1.4.5**. Live installs may have been upgraded (e.g. **1.4.9**). Always check the file properties of the DLL you are replacing.
 
 ### Linux (Proton / Wine)
 
 - There is **no native Linux build**. The artifact is a **Windows x64** `d3d11.dll`.
 - Run Elite + EDHM under **Steam Proton** or **Wine** the same way you already run stock EDHM.
-- Place the DLL and EDHM files in the **Windows game prefix path**, not a Linux system library path.
-- If effects fail to load, verify Proton is using the same folder layout as Windows and that `d3dcompiler_47.dll` is present beside `d3d11.dll`.
-
+- Place files in the **Windows product path inside the prefix** (`…/Products/elite-dangerous-odyssey-64/`), not a Linux system library path.
+- Preserve junction targets / symlink layout if you use EDHM_UI-managed folders.
+- Keep `d3dcompiler_47.dll` beside `d3d11.dll`.
 ## For developers
 
 | Goal | Next page |

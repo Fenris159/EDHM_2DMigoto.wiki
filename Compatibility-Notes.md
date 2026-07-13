@@ -1,6 +1,6 @@
 # Compatibility Notes
 
-EDHM was written against **classic 3Dmigoto ~1.4.5** behaviour. This project starts from **XXMI (2Dmigoto)** and bridges gaps so EDHM inis/shaders keep working **without EDHM code changes**.
+EDHM packages have shipped **classic 3Dmigoto ~1.4.5** in public zips; **live installs may already run 1.4.9** (or other builds). This project starts from **XXMI (2Dmigoto)** and bridges gaps so EDHM inis/shaders keep working **without EDHM code changes**.
 
 Design notes in-repo: `patches/0001-edhm-xxmi-compat.md`.
 

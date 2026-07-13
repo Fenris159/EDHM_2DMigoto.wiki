@@ -71,7 +71,14 @@ Controller bindings (`XB2_…`) are supported for second gamepad hunting.
 
 ## EDHM DevMode
 
-**Normal play** (`Dev.ini`):
+Master `d3dx.ini` includes **one** of:
+
+| Include | Intent |
+|---------|--------|
+| `EDHM-ini/DevMode/Dev.ini` | Normal play — hunting off, F11 reload only |
+| `EDHM-ini/DevMode/Dev-full.ini` | Development — hunting on, custom hunt keys, verbose overlay |
+
+**Play** (`Dev.ini`):
 
 ```ini
 [Hunting]
@@ -81,20 +88,43 @@ reload_fixes = F11
 reload_config = F11
 ```
 
-**Dev / full hunting** (`Dev-full.ini`):
+**Development** (`Dev-full.ini`) — **not** the classic numpad layout:
 
 ```ini
 [Hunting]
 hunting = 1
 reload_fixes = no_modifiers F11
 reload_config = no_modifiers F11
-toggle_hunting = no_modifiers DECIMAL
+toggle_hunting = no_modifiers F8
 verbose_overlay = 1
 show_original = no_modifiers F9
+marking_mode = skip
+marking_actions = clipboard asm
+previous_pixelshader = no_modifiers O
+mark_pixelshader     = no_modifiers I
+next_pixelshader     = no_modifiers P
+previous_vertexshader = CTRL O
+mark_vertexshader     = CTRL I
+next_vertexshader     = CTRL P
+previous_computeshader = ALT O
+mark_computeshader     = ALT I
+next_computeshader     = ALT P
+analyse_frame = ALT VK_F8
 ```
 
-Include the DevMode file from `[Include]` while developing (EDHM already wires Dev.ini).
+| Key | Dev-full action |
+|-----|-----------------|
+| **O / I / P** | Prev / mark / next **pixel** shader |
+| **Ctrl+O / I / P** | Prev / mark / next **vertex** shader |
+| **Alt+O / I / P** | Prev / mark / next **compute** shader |
+| **F8** | Toggle hunting |
+| **Alt+F8** | Frame analysis |
+| **F9** | Show original |
+| **F11** | Reload fixes + config |
 
+`marking_actions = clipboard asm` dumps assembly into ShaderFixes (not full `hlsl regex` set from the XXMI template).
+
+The **numpad map** in the previous section is the **stock XXMI/3Dmigoto template** (`Dependencies/d3dx.ini`). EDHM Dev-full deliberately remaps hunting to letter keys so it does not fight Elite’s own bindings as hard.
 ---
 
 ## Shader hash algorithm

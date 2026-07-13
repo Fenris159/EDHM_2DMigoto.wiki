@@ -27,7 +27,15 @@ override_directory = ShaderFixes
 
 Examples from EDHM: `35aac13bbb1540de-ps.txt`, `2b6f1cbdea446333-vs.txt`.
 
-Content is usually **DXBC assembly** (or HLSL if dumped as `_replace` workflows). EDHM assembly relies on:
+While hunting you may also see sidecars such as:
+
+| Pattern | Meaning |
+|---------|---------|
+| `*.workingasm` | In-progress assembly |
+| `*.unencoded` | Intermediate dump |
+| `*_replace.txt` | HLSL / replace export (also often under **`ShaderCache/`** when `export_hlsl` is enabled) |
+
+Content for shipping EDHM fixes is usually **DXBC assembly** `.txt`. EDHM assembly relies on:
 
 ```ini
 assemble_signature_comments = 1
