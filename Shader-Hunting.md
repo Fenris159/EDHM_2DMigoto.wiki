@@ -71,14 +71,14 @@ Controller bindings (`XB2_…`) are supported for second gamepad hunting.
 
 ## EDHM DevMode
 
-Master `d3dx.ini` includes **one** of:
+Master `d3dx.ini` includes **one** of (switch as needed):
 
 | Include | Intent |
 |---------|--------|
 | `EDHM-ini/DevMode/Dev.ini` | Normal play — hunting off, F11 reload only |
-| `EDHM-ini/DevMode/Dev-full.ini` | Development — hunting on, custom hunt keys, verbose overlay |
+| `EDHM-ini/DevMode/Dev-full.ini` | Development — hunting on, verbose overlay |
 
-**Play** (`Dev.ini`):
+**Play** (stock `Dev.ini` from EDHM):
 
 ```ini
 [Hunting]
@@ -88,43 +88,21 @@ reload_fixes = F11
 reload_config = F11
 ```
 
-**Development** (`Dev-full.ini`) — **not** the classic numpad layout:
+**Development** (stock `Dev-full.ini` from EDHM package):
 
 ```ini
 [Hunting]
 hunting = 1
 reload_fixes = no_modifiers F11
 reload_config = no_modifiers F11
-toggle_hunting = no_modifiers F8
+toggle_hunting = no_modifiers DECIMAL
 verbose_overlay = 1
 show_original = no_modifiers F9
-marking_mode = skip
-marking_actions = clipboard asm
-previous_pixelshader = no_modifiers O
-mark_pixelshader     = no_modifiers I
-next_pixelshader     = no_modifiers P
-previous_vertexshader = CTRL O
-mark_vertexshader     = CTRL I
-next_vertexshader     = CTRL P
-previous_computeshader = ALT O
-mark_computeshader     = ALT I
-next_computeshader     = ALT P
-analyse_frame = ALT VK_F8
 ```
 
-| Key | Dev-full action |
-|-----|-----------------|
-| **O / I / P** | Prev / mark / next **pixel** shader |
-| **Ctrl+O / I / P** | Prev / mark / next **vertex** shader |
-| **Alt+O / I / P** | Prev / mark / next **compute** shader |
-| **F8** | Toggle hunting |
-| **Alt+F8** | Frame analysis |
-| **F9** | Show original |
-| **F11** | Reload fixes + config |
+Full hunting key maps (numpad cycle / mark / analyse) usually come from the **XXMI/3Dmigoto template** in the previous section, or from **your local** edits to `Dev-full.ini` / root `d3dx.ini`.
 
-`marking_actions = clipboard asm` dumps assembly into ShaderFixes (not full `hlsl regex` set from the XXMI template).
-
-The **numpad map** in the previous section is the **stock XXMI/3Dmigoto template** (`Dependencies/d3dx.ini`). EDHM Dev-full deliberately remaps hunting to letter keys so it does not fight Elite’s own bindings as hard.
+> **Privacy:** Do not publish personal post-release hunting keys, experimental `ShaderOverride` / `TextureOverride` sections, or theme constants. Keep those only in your game folder. Public docs describe stock EDHM + generic 3Dmigoto behaviour only.
 ---
 
 ## Shader hash algorithm

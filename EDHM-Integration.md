@@ -53,10 +53,9 @@ Master `d3dx.ini` `[Include]` order is commonly:
 
 1. `include_recursive = EDHM-ini/3rdPartyMods`
 2. `SuitHud.ini`, `35aac.ini`, `Startup-Profile.ini`, `XML-Profile.ini`, `Advanced.ini`
-3. **DevMode** — either `DevMode/Dev.ini` (play) **or** `DevMode/Dev-full.ini` (hunting / development)
+3. **DevMode** — `DevMode/Dev.ini` (play) or `DevMode/Dev-full.ini` (hunting on; stock package is minimal — local key remaps stay private)
 
-The root `d3dx.ini` itself still holds many `ShaderOverride` / fuzzy `TextureOverride` / `Preset*` sections **plus** the structural `[Logging]` / `[System]` / `[Rendering]` blocks.
----
+The root `d3dx.ini` also holds many stock `ShaderOverride` / fuzzy `TextureOverride` / `Preset*` sections **plus** structural `[Logging]` / `[System]` / `[Rendering]` blocks. Any **post-release personal experiments** should stay in your game folder only.---
 
 ## Ini mechanisms EDHM depends on
 
