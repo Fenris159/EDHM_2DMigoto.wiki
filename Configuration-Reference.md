@@ -45,11 +45,19 @@ EDHM stores theme colours and mode switches here (and in included profile inis).
 
 | Key | Typical EDHM | Notes |
 |-----|--------------|--------|
+| `enabled` | `1` | Open normal startup/reload/error log |
 | `calls` | `0` | Log API volume |
+| `input` | `0` | Key/input diagnostics |
 | `debug` | `0` | Verbose debug |
-| `show_warnings` | `0` | Overlay/ini warnings |
+| `max_size_mb` | `32` | Startup log rotation threshold |
+| `unbuffered` | `0` | Set to `1` for crash capture |
+| `debug_locks` | `0` | Hang/deadlock diagnostics |
+| `crash` | `0` | Minidump crash handler |
+| `show_warnings` | `1` | Overlay/ini warnings |
 
 Logs often written as `d3d11_log.txt` beside the DLL when logging is enabled.
+
+For presets and report collection guidance, see [Logging & Diagnostic Reports](Logging-and-Diagnostic-Reports).
 
 ---
 

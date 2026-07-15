@@ -19,6 +19,7 @@ Developer documentation for **[EDHM_2DMigoto](https://github.com/Fenris159/EDHM_
 | Capture a frame | [Frame Analysis](Frame-Analysis) |
 | Match EDHM’s expectations | [EDHM Integration](EDHM-Integration) |
 | Fix wrong colours / includes | [Compatibility Notes](Compatibility-Notes) |
+| Collect logs / crash dumps | [Logging & Diagnostic Reports](Logging-and-Diagnostic-Reports) |
 | Debug crashes / missing effects | [Troubleshooting](Troubleshooting) |
 
 ## Documentation map
@@ -41,8 +42,9 @@ Developer documentation for **[EDHM_2DMigoto](https://github.com/Fenris159/EDHM_
 11. [Advanced Hunting & Export](Advanced-Hunting-and-Export) *(optional)*
 12. [ShaderFixes & Overrides](ShaderFixes-and-Overrides)
 13. [Frame Analysis](Frame-Analysis)
-14. [Troubleshooting](Troubleshooting)
-15. [Credits & License](Credits-and-License)
+14. [Logging & Diagnostic Reports](Logging-and-Diagnostic-Reports)
+15. [Troubleshooting](Troubleshooting)
+16. [Credits & License](Credits-and-License)
 
 ## What this project is
 

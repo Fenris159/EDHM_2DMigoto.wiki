@@ -33,7 +33,7 @@
 4. Accidentally replaced **`dxgi.dll`** (ReShade) instead of **`d3d11.dll`**.  
 5. Broken junction for `EDHM-ini` / `ShaderFixes` (EDHM_UI).  
 6. Bad ini syntax — try stock EDHM `d3dx.ini` includes.  
-7. Enable `calls=1` / `debug=1` briefly and inspect `d3d11_log.txt` if created.  
+7. Use the [Logging & Diagnostic Reports](Logging-and-Diagnostic-Reports) crash preset and inspect `d3d11_log.txt` / `.dmp` output if created.  
 
 ## Linux / Proton
 
@@ -64,5 +64,6 @@
 ## Related
 
 - [Compatibility Notes](Compatibility-Notes)
+- [Logging & Diagnostic Reports](Logging-and-Diagnostic-Reports)
 - [Building](Building)
 - [Shader Hunting](Shader-Hunting)
