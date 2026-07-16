@@ -13,7 +13,8 @@ Elite / EDHM under **Proton/Wine** still use the **Windows-built** DLL.
 
 ## Solution
 
-Open **`EDHM_2DMigoto.sln`** on branch **`develop`** (or `main` after the full tree is merged).
+Open **`EDHM_2DMigoto.sln`** on **`develop`**, **`linux-compatibility`**, or a
+current release-bearing **`main`** checkout.
 
 > Do **not** expect the old XXMI name `StereovisionHacks.sln` on `develop` — that remains only on **`xxmi-base`**.
 
@@ -29,7 +30,7 @@ Win32 configs exist for legacy reasons; **EDHM / Elite Odyssey is x64**.
 
 ## Build steps (Visual Studio)
 
-1. `git checkout develop` and pull.
+1. Check out and pull the branch you intend to test.
 2. Open `EDHM_2DMigoto.sln`.
 3. Set **Release \| x64** (or Zip Release \| x64).
 4. Build **DirectX11** or the whole solution.
@@ -46,6 +47,10 @@ msbuild EDHM_2DMigoto.sln `
 ```
 
 CI uses the same pattern on `windows-2022` runners (see [Releasing & CI](Releasing-and-CI)).
+
+The DLL is still built on Windows even when its target is Wine/Proton. Linux
+users consume the same x64 artifact; see
+[Linux, Wine & Proton](Linux-Wine-and-Proton).
 
 ## `d3dcompiler_47.dll`
 
@@ -82,4 +87,5 @@ Those remain on **`xxmi-base`** if you need them for reference.
 
 - [Repository Layout](Repository-Layout)
 - [Compatibility Notes](Compatibility-Notes)
+- [Linux, Wine & Proton](Linux-Wine-and-Proton)
 - [Troubleshooting](Troubleshooting)

@@ -9,12 +9,13 @@ Developer documentation for **[EDHM_2DMigoto](https://github.com/Fenris159/EDHM_
 | I want to… | Page |
 |------------|------|
 | Install a prebuilt DLL into EDHM | [Getting Started](Getting-Started) |
+| Configure Proton, Wine, or Flatpak Steam | [Linux, Wine & Proton](Linux-Wine-and-Proton) |
 | Compile from source | [Building](Building) |
 | Understand branches / repo layout | [Repository Layout](Repository-Layout), [Branches & Upstream](Branches-and-Upstream) |
 | Ship a release | [Releasing & CI](Releasing-and-CI) |
 | Configure `d3dx.ini` | [Configuration Reference](Configuration-Reference) |
 | Find / dump shaders | [Shader Hunting](Shader-Hunting) |
-| Full hunting dumps (`export_hlsl=3`, …) | [Advanced Hunting & Export](Advanced-Hunting-and-Export) *(optional / advanced)* |
+| Run controlled shader exports | [Advanced Hunting & Export](Advanced-Hunting-and-Export) *(optional / advanced)* |
 | Write ShaderFixes & overrides | [ShaderFixes & Overrides](ShaderFixes-and-Overrides) |
 | Capture a frame | [Frame Analysis](Frame-Analysis) |
 | Match EDHM’s expectations | [EDHM Integration](EDHM-Integration) |
@@ -25,26 +26,27 @@ Developer documentation for **[EDHM_2DMigoto](https://github.com/Fenris159/EDHM_
 ## Documentation map
 
 ### Using the runtime
-1. [Getting Started](Getting-Started) — drop-in `d3d11.dll`, folder layout, Linux (Proton/Wine)
-2. [EDHM Integration](EDHM-Integration) — how EDHM and EDHM_UI talk to the DLL
-3. [Vendor Cache & Releases](Vendor-Cache-and-Releases) — GitHub Releases vs `vendor/edhm-runtime/`
+1. [Getting Started](Getting-Started) — drop-in `d3d11.dll` and folder layout
+2. [Linux, Wine & Proton](Linux-Wine-and-Proton) — Proton overrides, Flatpak layouts, and load verification
+3. [EDHM Integration](EDHM-Integration) — how EDHM and EDHM_UI talk to the DLL
+4. [Vendor Cache & Releases](Vendor-Cache-and-Releases) — GitHub Releases vs `vendor/edhm-runtime/`
 
 ### Developing this repo
-4. [Building](Building)
-5. [Repository Layout](Repository-Layout)
-6. [Branches & Upstream](Branches-and-Upstream)
-7. [Releasing & CI](Releasing-and-CI)
-8. [Compatibility Notes](Compatibility-Notes)
+5. [Building](Building)
+6. [Repository Layout](Repository-Layout)
+7. [Branches & Upstream](Branches-and-Upstream)
+8. [Releasing & CI](Releasing-and-CI)
+9. [Compatibility Notes](Compatibility-Notes)
 
 ### 3Dmigoto / 2Dmigoto features
-9. [Configuration Reference](Configuration-Reference)
-10. [Shader Hunting](Shader-Hunting)
-11. [Advanced Hunting & Export](Advanced-Hunting-and-Export) *(optional)*
-12. [ShaderFixes & Overrides](ShaderFixes-and-Overrides)
-13. [Frame Analysis](Frame-Analysis)
-14. [Logging & Diagnostic Reports](Logging-and-Diagnostic-Reports)
-15. [Troubleshooting](Troubleshooting)
-16. [Credits & License](Credits-and-License)
+10. [Configuration Reference](Configuration-Reference)
+11. [Shader Hunting](Shader-Hunting)
+12. [Advanced Hunting & Export](Advanced-Hunting-and-Export) *(optional)*
+13. [ShaderFixes & Overrides](ShaderFixes-and-Overrides)
+14. [Frame Analysis](Frame-Analysis)
+15. [Logging & Diagnostic Reports](Logging-and-Diagnostic-Reports)
+16. [Troubleshooting](Troubleshooting)
+17. [Credits & License](Credits-and-License)
 
 ## What this project is
 
@@ -73,4 +75,6 @@ Platform: **Windows x64** natively; **Linux via Proton/Wine** (same Win32/D3D11 
 - [XXMI-Libs-Package](https://github.com/SpectrumQT/XXMI-Libs-Package)
 - [EDHM](https://github.com/psychicEgg/EDHM)
 - [EDHM_UI](https://github.com/BlueMystical/EDHM_UI)
+- [Valve Proton runtime options](https://github.com/ValveSoftware/Proton#runtime-config-options)
+- [Flatpak sandbox permissions](https://docs.flatpak.org/en/latest/sandbox-permissions.html)
 - [HelixMod / 3Dmigoto community docs](https://wiki.bo3b.net/) (classic workflow; some stereo pages N/A to 2Dmigoto)

@@ -1,11 +1,12 @@
 # Repository Layout
 
-## Three layers
+## Branch roles
 
 | Layer | Branch | Contents |
 |-------|--------|----------|
 | Full upstream | **`xxmi-base`** | Entire XXMI-Libs-Package tree (mirror) |
 | Working slim | **`develop`** | Minimum graph for EDHM `d3d11.dll` + patches |
+| Linux staging | **`linux-compatibility`** | Same slim graph plus Wine/Proton compatibility work before integration |
 | Stable | **`main`** | Releases after merges from `develop` |
 
 ## What EDHM needs from us
@@ -15,7 +16,7 @@
 | `d3d11.dll` | Build **DirectX11** project |
 | `d3dcompiler_47.dll` | Microsoft redistributable (SDK / Dependencies / EDHM package) — **not** 3Dmigoto’s old `D3DCompiler_46` proxy |
 
-## `develop` build graph
+## Slim build graph
 
 ```text
                     ┌─────────────────────┐
@@ -43,6 +44,7 @@
 |------|---------|
 | `EDHM_2DMigoto.sln` | Focused solution |
 | `DirectX11/` | Product sources |
+| `DirectX11/WineCompat.*` | Wine/Proton detection, Linux-safe effective settings, and compatibility report |
 | `Dependencies/` | Sample `d3dx.ini`, bundled `d3dcompiler_47.dll` |
 | `patches/` | EDHM-specific design notes |
 | `docs/` | Short in-tree docs (wiki is canonical for developers) |
@@ -73,3 +75,9 @@
 - `StereovisionHacks.sln`  
 
 When cherry-picking from `xxmi-base`, skip commits that only touch dropped paths unless you reintroduce that component on purpose.
+
+## Related
+
+- [Branches & Upstream](Branches-and-Upstream)
+- [Building](Building)
+- [Linux, Wine & Proton](Linux-Wine-and-Proton)

@@ -52,10 +52,22 @@ target = EliteDangerous64.exe
 ### Linux (Proton / Wine)
 
 - There is **no native Linux build**. The artifact is a **Windows x64** `d3d11.dll`.
-- Run Elite + EDHM under **Steam Proton** or **Wine** the same way you already run stock EDHM.
-- Place files in the **Windows product path inside the prefix** (`…/Products/elite-dangerous-odyssey-64/`), not a Linux system library path.
-- Preserve junction targets / symlink layout if you use EDHM_UI-managed folders.
+- Place the files in Steam's active
+  `Elite Dangerous/Products/elite-dangerous-odyssey-64/` directory beside
+  `EliteDangerous64.exe`, not in a Linux system library directory.
 - Keep `d3dcompiler_47.dll` beside `d3d11.dll`.
+- Set the Proton launch option:
+
+  ```text
+  WINEDLLOVERRIDES="d3d11=n,b;d3dcompiler_47=n,b" %command%
+  ```
+
+- Flatpak Steam users should use physical `EDHM-ini/` and `ShaderFixes/`
+  directories or grant Steam access to the real EDHM-UI symlink target.
+
+See [Linux, Wine & Proton](Linux-Wine-and-Proton) for the complete standard
+configuration, Flatpak commands, and `d3d11_log.txt` verification.
+
 ## For developers
 
 | Goal | Next page |
@@ -76,9 +88,13 @@ git checkout develop   # daily work / pre-releases
 
 Git LFS is required for `vendor/edhm-runtime/*.dll` after the first release populates it.
 
+Use `linux-compatibility` instead when testing the current Wine/Proton staging
+work.
+
 ### Branches (one-liner)
 
 - **`develop`** — full slim source, pre-releases  
+- **`linux-compatibility`** — Wine/Proton work and optional pre-releases
 - **`main`** — stable releases (after merge)  
 - **`xxmi-base`** — clean XXMI mirror only  
 

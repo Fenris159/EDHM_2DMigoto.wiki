@@ -41,6 +41,7 @@ ShaderFixes/              ← often a **junction** (EDHM_UI)
   (optional hunting sidecars: *.workingasm, *_replace.txt, …)
 ShaderCache/              ← runtime (exports / hunting); may be large
 ShaderUsage.txt           ← when dump_usage=1
+d3d11_log.txt             ← startup, configuration, and compatibility report
 [optional] dxgi.dll + ReShade.ini   ← ReShade stack; not part of this repo
 EDHM-Uninstall.bat
 ```
@@ -55,7 +56,12 @@ Master `d3dx.ini` `[Include]` order is commonly:
 2. `SuitHud.ini`, `35aac.ini`, `Startup-Profile.ini`, `XML-Profile.ini`, `Advanced.ini`
 3. **DevMode** — `DevMode/Dev.ini` (play) or `DevMode/Dev-full.ini` (hunting on; stock package is minimal — local key remaps stay private)
 
-The root `d3dx.ini` also holds many stock `ShaderOverride` / fuzzy `TextureOverride` / `Preset*` sections **plus** structural `[Logging]` / `[System]` / `[Rendering]` blocks. Any **post-release personal experiments** should stay in your game folder only.---
+The root `d3dx.ini` also holds many stock `ShaderOverride` / fuzzy
+`TextureOverride` / `Preset*` sections **plus** structural `[Logging]` /
+`[System]` / `[Rendering]` blocks. Any **post-release personal experiments**
+should stay in your game folder only.
+
+---
 
 ## Ini mechanisms EDHM depends on
 
@@ -80,7 +86,15 @@ The root `d3dx.ini` also holds many stock `ShaderOverride` / fuzzy `TextureOverr
 
 With this DLL, step 2 alone can trigger reload via mtime monitoring (see [Compatibility Notes](Compatibility-Notes)).
 
-Junction layout: UI may keep the real files outside the game tree and junction them in; packaging tools should follow the junction names, not hard-code a single absolute path.
+On Windows, EDHM_UI may keep the real files outside the game tree and junction
+them in. Packaging tools should follow the junction names rather than
+hard-coding one absolute path.
+
+Under Flatpak Steam, a visible symlink is not enough if its target is outside
+Steam's sandbox. Use physical `EDHM-ini/` and `ShaderFixes/` directories in the
+product folder or grant Steam read-only access to the resolved EDHM-UI target.
+See [Linux, Wine & Proton](Linux-Wine-and-Proton#flatpak-steam).
+
 ---
 
 ## Consuming builds of this repo
@@ -94,7 +108,7 @@ Junction layout: UI may keep the real files outside the game tree and junction t
 Pin example:
 
 ```text
-tag: v0.1.0
+tag: vX.Y.Z or vX.Y.Z-alpha.N
 asset: d3d11.dll
 ```
 
@@ -118,3 +132,4 @@ If something breaks after a DLL swap, prefer fixing **this** repo’s compatibil
 - [Getting Started](Getting-Started)
 - [Configuration Reference](Configuration-Reference)
 - [Compatibility Notes](Compatibility-Notes)
+- [Linux, Wine & Proton](Linux-Wine-and-Proton)

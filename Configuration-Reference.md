@@ -5,7 +5,7 @@ EDHM splits most content into included files under **`EDHM-ini/`**.
 
 This page summarizes **2Dmigoto / 3Dmigoto** options relevant to EDHM and this DLL. Full comment dumps also live in:
 
-- This repo: `Dependencies/d3dx.ini` (XXMI-oriented template)
+- This repo: `Dependencies/d3dx.ini` (EDHM-oriented, upstream-shaped template)
 - EDHM package: root `d3dx.ini` + `EDHM-ini/*`
 
 Sources: [bo3b/3Dmigoto](https://github.com/bo3b/3Dmigoto), [XXMI-Libs-Package](https://github.com/SpectrumQT/XXMI-Libs-Package), [EDHM](https://github.com/psychicEgg/EDHM).
@@ -65,8 +65,10 @@ For presets and report collection guidance, see [Logging & Diagnostic Reports](L
 
 | Key | EDHM example | Notes |
 |-----|--------------|--------|
-| `load_library_redirect` | `2` | Force game-folder DLL load (d3d11/nvapi style redirect) |
-| `check_foreground_window` | `1` | Input/focus behaviour |
+| `wine_compat` | `-1` | Auto-apply the Linux-safe profile under Wine/Proton; `0` disables, `1` forces |
+| `load_library_redirect` | `2` on Windows | Wine auto mode forces `0` so the prefix/system D3D11 can load |
+| `check_foreground_window` | `1` on Windows | Wine auto mode forces `0` because focus detection is unreliable |
+| `proxy_d3d11` | *(unset)* | Legacy advanced chaining option; not needed for normal EDHM, DXVK, or ReShade-as-`dxgi.dll` |
 | `allow_check_interface` | `1` | |
 | `allow_create_device` | `1` | |
 | `allow_platform_update` | `1` | |
@@ -75,6 +77,14 @@ For presets and report collection guidance, see [Logging & Diagnostic Reports](L
 | `dll_initialization_delay` | ms | Optional boot delay |
 | `config_initialization_delay` | seconds | Delayed first ReloadConfig (XXMI) |
 | `settings_auto_save_interval` | seconds | Persistent vars → `d3dx_user.ini` |
+
+The same `d3dx.ini` can be used on Windows and Linux. With
+`wine_compat = -1`, the runtime changes the two Wine-sensitive settings in
+memory and records the effective values in `d3d11_log.txt`. Initialization
+delays remain explicit troubleshooting options; the Wine profile does not add
+them automatically.
+
+See [Linux, Wine & Proton](Linux-Wine-and-Proton).
 
 ---
 
@@ -92,7 +102,8 @@ target = EliteDangerous64.exe
 
 ## `[Device]` / `[Stereo]`
 
-EDHM disables stereo-oriented behaviour:
+EDHM retains these sections for configuration compatibility but disables
+stereo-oriented behaviour:
 
 ```ini
 [Device]
@@ -105,7 +116,9 @@ force_no_nvapi=0
 …
 ```
 
-**2Dmigoto:** real stereo paths are stripped; `stereo_active` / `stereo_available` / `sli` operands return **0** if referenced.
+**2Dmigoto:** real NVIDIA 3D Vision paths are stripped. These settings do not
+restore NVIDIA stereo; `stereo_active` / `stereo_available` / `sli` operands
+return **0** if referenced.
 
 ---
 
@@ -128,7 +141,7 @@ patch_assembly_cb_offsets = 1
 export_fixed=0
 export_shaders=0
 export_hlsl=0
-dump_usage=1
+dump_usage=0
 ```
 
 | Key | Meaning |
@@ -143,8 +156,8 @@ dump_usage=1
 | `disassemble_undecipherable_custom_data` | Assembly/disasm compatibility |
 | `patch_assembly_cb_offsets` | Assembly CB offset patching |
 | `cache_shaders` | Persist compiled replacements (`0` in stock EDHM) |
-| `export_hlsl` / `export_shaders` / `export_fixed` | **Advanced** hunting dumps — see [Advanced Hunting & Export](Advanced-Hunting-and-Export) (`export_hlsl=3` = fullest HLSL+ASM set; stock EDHM uses `0`) |
-| `dump_usage` | Writes **`ShaderUsage.txt`** (EDHM often leaves this on) |
+| `export_hlsl` / `export_shaders` / `export_fixed` | **Advanced** hunting dumps — level `3` is the highest-load HLSL+ASM set; normal play uses `0` |
+| `dump_usage` | Writes **`ShaderUsage.txt`** after marking; normal template is `0` |
 | `track_region_hashes` | XXMI: IB/VB region hashing (off unless set) |
 | `track_implicit_index_buffers` | Help CTO with implicit IB rebinds |
 | `allow_buffer_resize` | XXMI-style buffer size overrides |
@@ -152,12 +165,20 @@ dump_usage=1
 
 Stock EDHM root `d3dx.ini` embeds many **`[ShaderOverride-*]`**, fuzzy **`[TextureOverride-*]`**, and **`[Preset*]`** sections; includes under `EDHM-ini/` add more.
 
-> **Do not publish** personal experimental overrides, hunting key remaps, or theme constants from a live game install into this wiki or the public repo.---
+> **Do not publish** personal experimental overrides, hunting key remaps, or theme constants from a live game install into this wiki or the public repo.
+
+For normal play keep `export_hlsl`, `export_shaders`, `export_fixed`, and
+`dump_usage` at `0`. Advanced export modes add substantial shader compiler,
+memory, and disk load; see [Advanced Hunting & Export](Advanced-Hunting-and-Export).
+
+---
 
 ## `[Hunting]`
 
 See **[Shader Hunting](Shader-Hunting)** for keys, modes, and key bindings.  
-For continuous export dumps (`export_hlsl=3`, etc.), see **[Advanced Hunting & Export](Advanced-Hunting-and-Export)** (optional advanced).
+For controlled continuous export levels, see
+**[Advanced Hunting & Export](Advanced-Hunting-and-Export)** (optional
+advanced).
 
 ---
 
@@ -221,3 +242,4 @@ Runs a command list each frame at Present (HUD-side logic, cleanup).
 - [Shader Hunting](Shader-Hunting)
 - [ShaderFixes & Overrides](ShaderFixes-and-Overrides)
 - [EDHM Integration](EDHM-Integration)
+- [Linux, Wine & Proton](Linux-Wine-and-Proton)

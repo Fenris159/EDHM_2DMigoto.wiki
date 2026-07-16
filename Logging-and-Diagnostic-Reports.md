@@ -47,6 +47,39 @@ With these settings, the log can include:
 - Configuration reloads
 - Important warnings and runtime errors
 
+## Wine and Proton compatibility report
+
+Every initialized D3D11 chain writes a host compatibility report to the normal
+log. Under Wine/Proton it confirms:
+
+- Detected Wine or Proton version label
+- `wine_compat` value and whether the profile was applied
+- Effective `load_library_redirect` and `check_foreground_window`
+- Initialization delay value
+- Whether legacy `proxy_d3d11` is configured
+- Process `WINEDLLOVERRIDES`, when available
+- Best-effort Flatpak environment detection
+- Warnings for `PROTON_USE_WINED3D` and `PROTON_NO_D3D11`
+- Loaded EDHM DLL path and game executable path
+
+The expected automatic Linux values are:
+
+```text
+wine_compat profile applied: yes
+load_library_redirect = 0
+check_foreground_window = 0
+```
+
+If the log exists but the HUD remains orange, search for an inaccessible
+`ShaderFixes` directory or unavailable recursive include path. This commonly
+identifies a Flatpak symlink target that Steam cannot read.
+
+If no EDHM log is created, first confirm logging is enabled and the product
+folder is writable. Otherwise Wine probably did not load the local
+`d3d11.dll`; verify the file location and `WINEDLLOVERRIDES`.
+
+See [Linux, Wine & Proton](Linux-Wine-and-Proton#confirm-that-the-dll-loaded).
+
 ## Logging Options
 
 | Key | Normal | Use |
@@ -274,6 +307,9 @@ When reporting an EDHM_2DMigoto issue, include:
 10. Screenshots or video when the problem is visual.
 11. Shader hash or shader-fix filename when known.
 12. Whether the problem began after an Elite Dangerous update.
+13. On Linux, the host compatibility report and whether Steam is native or
+    Flatpak.
+14. For Proton startup failures, a short `PROTON_LOG=1` capture when requested.
 
 Before uploading logs, review them for local file paths or account-related information you may not want to share publicly.
 
@@ -304,5 +340,6 @@ crash = 0
 
 - [Troubleshooting](Troubleshooting)
 - [Configuration Reference](Configuration-Reference)
+- [Linux, Wine & Proton](Linux-Wine-and-Proton)
 - [Frame Analysis](Frame-Analysis)
 - [Advanced Hunting & Export](Advanced-Hunting-and-Export)

@@ -5,6 +5,10 @@
 
 Use them on a **dev profile** (e.g. temporarily raise values in root `d3dx.ini`, or keep a private local override). Disk use can grow quickly (hundreds of megabytes to multi‑GB under `ShaderCache/`).
 
+> A previous Elite/XXMI station-load crash was observed while
+> `export_hlsl=3` was enabled. This does not prove every export will crash, but
+> it is sufficient reason not to use level 3 as a default hunting profile.
+
 Sources: XXMI/3Dmigoto `d3dx.ini` comments ([bo3b/3Dmigoto](https://github.com/bo3b/3Dmigoto), [XXMI-Libs-Package](https://github.com/SpectrumQT/XXMI-Libs-Package)).
 
 ---
@@ -23,7 +27,7 @@ Shipping EDHM keeps the real fixes in **`ShaderFixes/`** (often a junction). Exp
 
 ## Export knobs under `[Rendering]`
 
-Stock EDHM-style baseline (safe for play):
+Normal EDHM_2DMigoto baseline (safe for play):
 
 ```ini
 [Rendering]
@@ -34,10 +38,10 @@ cache_shaders = 0
 export_fixed = 0
 export_shaders = 0
 export_hlsl = 0
-dump_usage = 1
+dump_usage = 0
 ```
 
-### `export_hlsl` — fullest automatic HLSL capture
+### `export_hlsl` — automatic HLSL capture
 
 From the 3Dmigoto template:
 
@@ -56,14 +60,17 @@ export_hlsl = 0
 | **2** | HLSL **plus** original assembly |
 | **3** | **Most complete automatic dump**: HLSL + original ASM + recompiled ASM |
 
-**Advanced recommendation for deep hunting:** temporarily set:
+Start at level `1`. Escalate to `2` or `3` only when the additional assembly
+output is necessary:
 
 ```ini
 [Rendering]
-export_hlsl = 3
+export_hlsl = 1
 ```
 
-Expect many files under **`ShaderCache/`** (and related dumps). Clear `ShaderCache` when changing export modes if you want a clean slate (see template notes about not tampering with existing `*_replace.*` in fixes).
+Level `3` decompiles and recompiles the most data and creates the highest
+shader-compiler load. Do not use it as a general gameplay profile. Expect many
+files under **`ShaderCache/`** at every level.
 
 ### `export_shaders`
 
@@ -109,7 +116,9 @@ Advanced: enable while iterating fixes; delete `ShaderCache` after changing asse
 dump_usage = 0
 ```
 
-EDHM often ships with **`dump_usage = 1`**, which maintains **`ShaderUsage.txt`** in the product folder (large over time). Useful for hunting correlation; safe to leave on if disk allows.
+Older EDHM configs may set **`dump_usage = 1`**. Enable it only when marking
+shaders and correlating usage; the current normal template keeps it at `0` to
+avoid an unnecessary growing file during play.
 
 ---
 
@@ -121,26 +130,29 @@ EDHM often ships with **`dump_usage = 1`**, which maintains **`ShaderUsage.txt`*
 | **`export_hlsl` / `export_shaders` / `export_fixed`** | Continuous while the option is on | Flood of files under **`ShaderCache`** (and related) |
 | **Frame analysis** (`analyse_frame`) | One-shot dump of a frame | Separate analysis package (see [Frame Analysis](Frame-Analysis)) |
 
-For a **robust complete dump** workflow (advanced):
+For a controlled export workflow:
 
 1. Enable hunting (`Dev-full` or `hunting=1`).  
-2. Set `export_hlsl = 3` (and optionally `export_shaders = 1`).  
-3. Play through the scenes you care about so shaders are *seen*.  
-4. Use mark keys for the specific effects you will edit into **`ShaderFixes`**.  
-5. Optionally run frame analysis on a frozen frame.  
-6. **Turn export back to 0** for normal play.  
-7. Commit only intentional `ShaderFixes` / ini changes — never dump your private experimental tree into the public EDHM_2DMigoto repo.
+2. Start with `export_hlsl = 1`.
+3. Reproduce one narrow scene so the relevant shaders are seen.
+4. Increase to `2` or `3` only if original/recompiled assembly is required.
+5. Use mark keys for the specific effects you will edit into **`ShaderFixes`**.
+6. Run frame analysis separately only if shader export is insufficient.
+7. **Turn export and `dump_usage` back to `0`** before normal play.
+8. Commit only intentional `ShaderFixes` / ini changes — never dump your private experimental tree into the public EDHM_2DMigoto repo.
 
 Suggested advanced block (local only):
 
 ```ini
 [Rendering]
 ; --- advanced hunting dump (local/dev only) ---
-export_hlsl = 3
-export_shaders = 1
+export_hlsl = 1
+; export_hlsl = 2          ; add original ASM only when needed
+; export_hlsl = 3          ; highest load; add recompiled ASM only when needed
+; export_shaders = 1       ; optional additional pipeline dump
 ; export_fixed = 1          ; if you rely on autofix pipeline
 ; cache_shaders = 1         ; optional after fixes stabilize
-dump_usage = 1
+; dump_usage = 1           ; only while correlating marked shaders
 assemble_signature_comments = 1
 disassemble_undecipherable_custom_data = 1
 patch_assembly_cb_offsets = 1
@@ -173,9 +185,11 @@ Existing `*_replace.*` under fixes are treated carefully by automatic pipelines 
 
 ## Disk & performance tips
 
-- Prefer a **separate** `d3dx.ini` profile or gitignored local patch for export=`3`.  
+- Prefer a **separate** `d3dx.ini` profile or gitignored local patch for exports.
 - Delete or archive **`ShaderCache`** between big hunting sessions.  
-- Do not leave `export_hlsl=3` on for daily flying — extra I/O and disk growth.  
+- Do not leave any export mode or `dump_usage=1` on for daily flying.
+- Avoid `export_hlsl=3` while entering a busy station or changing locations;
+  that was the known Elite/XXMI crash reproduction class.
 - Frame analysis dumps are orthogonal and also large; use sparingly ([Frame Analysis](Frame-Analysis)).
 
 ---

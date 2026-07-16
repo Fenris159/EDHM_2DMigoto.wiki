@@ -4,16 +4,25 @@
 
 ```text
 xxmi/master  ──ff──►  xxmi-base  ──selective port──►  develop  ──release──►  main
-                      (full XXMI)                      (slim EDHM)          (ship)
+                      (full XXMI)                      (slim EDHM)          (stable)
+                                                           │
+                                                           └──► linux-compatibility
+                                                                (Wine/Proton staging
+                                                                 + prereleases)
 ```
 
 | Branch | Role |
 |--------|------|
 | **`xxmi-base`** | Clean fast-forward mirror of SpectrumQT XXMI. **No EDHM patches.** |
 | **`develop`** | Daily work, EDHM compatibility, **pre-releases** (`vX.Y.Z-beta.N`) |
+| **`linux-compatibility`** | Wine/Proton and Flatpak integration work; optional **pre-releases** (`vX.Y.Z-alpha.N`) before merging back |
 | **`main`** | Stable **releases** (`vX.Y.Z`) after merge from develop |
 
 Do **not** commit EDHM-only fixes on `xxmi-base`.
+
+`linux-compatibility` uses the same slim source tree as `develop`; it is not a
+second upstream mirror and does not contain a different Linux binary format.
+Its builds are the same Windows x64 DLL with Wine-aware runtime behavior.
 
 ## Remotes (local / CI)
 
@@ -56,6 +65,9 @@ git cherry-pick <sha>
 ```
 
 Prefer cherry-pick or manual port over blind merges once EDHM patches diverge.  
+Port general runtime fixes into `develop`. Keep Linux-specific work focused on
+`linux-compatibility`, then merge or cherry-pick it back after review.
+
 Classic comparison for “EDHM used to work on old 3Dmigoto”:
 
 ```powershell
@@ -67,3 +79,4 @@ git diff 3dmigoto/master develop -- DirectX11/
 
 - [Releasing & CI](Releasing-and-CI)
 - [Compatibility Notes](Compatibility-Notes)
+- [Linux, Wine & Proton](Linux-Wine-and-Proton)

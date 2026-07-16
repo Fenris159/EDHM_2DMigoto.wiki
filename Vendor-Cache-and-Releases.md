@@ -22,11 +22,14 @@ Do **not** hand-edit the vendor folder. Run **Actions → Release**.
 
 Until the first successful non-draft release, metadata may say `unreleased` / `none` and no DLL is present.
 
+Stable releases update the cache on `main`. Pre-releases update it on the
+selected prerelease branch (`develop` or `linux-compatibility`).
+
 ## Recommended EDHM packaging pin
 
 ```text
 repo: Fenris159/EDHM_2DMigoto
-tag:  v0.1.0   # or v0.1.0-beta.N for testing
+tag:  vX.Y.Z   # or vX.Y.Z-alpha.N / beta.N / rc.N for testing
 sha256: <from release asset or vendor/edhm-runtime/d3d11.dll.sha256>
 ```
 
@@ -44,3 +47,4 @@ git clone https://github.com/Fenris159/EDHM_2DMigoto.git
 
 - [Releasing & CI](Releasing-and-CI)
 - [Getting Started](Getting-Started)
+- [Linux, Wine & Proton](Linux-Wine-and-Proton)

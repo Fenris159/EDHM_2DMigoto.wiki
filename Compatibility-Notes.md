@@ -43,7 +43,21 @@ Design notes in-repo: `patches/0001-edhm-xxmi-compat.md`.
 
 ### 4. InputLayout wrapper safety
 
-XXMI wraps layouts; unwrap uses private data instead of unchecked casts.
+XXMI returned a custom `ID3D11InputLayout` wrapper to the game. That is unsafe
+when any path reaches the real D3D11 device or context without unwrapping it.
+
+EDHM_2DMigoto instead:
+
+1. Returns the genuine runtime-created `ID3D11InputLayout*` to Elite.
+2. Attaches hunting/frame-analysis metadata as a side-car through D3D private
+   data.
+3. Tracks the side-car internally while `IASetInputLayout` and
+   `IAGetInputLayout` continue using real D3D pointers.
+4. Clears tracked metadata across `ClearState`, command-list state resets,
+   deferred contexts, and context destruction.
+
+The side-car is not an extra input layout and is not exposed to the game as a
+replacement COM object.
 
 ---
 
@@ -55,6 +69,24 @@ stereo_params = -1
 ```
 
 EDHM already disables StereoParams. 2Dmigoto does not restore 3D Vision.
+
+---
+
+## Wine / Proton compatibility
+
+`wine_compat = -1` automatically detects Wine/Proton and applies a deliberately
+small profile:
+
+- `load_library_redirect = 0`
+- `check_foreground_window = 0`
+
+It also writes a host compatibility report containing the detected platform,
+effective settings, DLL paths, DLL override environment, conflicting Proton
+options, and best-effort Flatpak detection.
+
+The profile does not change Windows behavior when the platform is detected as
+Windows. It does not install DXVK, grant Flatpak permissions, or enable startup
+delays. See [Linux, Wine & Proton](Linux-Wine-and-Proton).
 
 ---
 
@@ -71,6 +103,8 @@ EDHM already disables StereoParams. 2Dmigoto does not restore 3D Vision.
 3. F11 / EDHM_UI theme apply.  
 4. Optional: theme apply without F11 (auto-refresh).  
 5. Check `d3d11_log.txt` if logging enabled.
+6. Under Wine/Proton, confirm the host report says the compatibility profile
+   was applied and the shader directory is accessible.
 
 ---
 
@@ -78,4 +112,5 @@ EDHM already disables StereoParams. 2Dmigoto does not restore 3D Vision.
 
 - [EDHM Integration](EDHM-Integration)
 - [ShaderFixes & Overrides](ShaderFixes-and-Overrides)
+- [Linux, Wine & Proton](Linux-Wine-and-Proton)
 - [Troubleshooting](Troubleshooting)
