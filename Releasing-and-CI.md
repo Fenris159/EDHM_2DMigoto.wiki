@@ -4,9 +4,9 @@
 
 | Location | Purpose |
 |----------|---------|
-| **`VERSION`** | Package SemVer (`0.1.3`, `0.1.3-alpha.4`) |
+| **`VERSION`** | Package SemVer (`0.1.3`, `0.1.3-alpha.5`) |
 | **`version.h`** | DLL file properties; keep MAJOR.MINOR.PATCH synchronized with `VERSION` |
-| **Git tags** | `v0.1.3` · `v0.1.3-alpha.4` / `-beta.N` / `-rc.N` |
+| **Git tags** | `v0.1.3` · `v0.1.3-alpha.5` / `-beta.N` / `-rc.N` |
 
 Use [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https://keepachangelog.com/).
 
@@ -73,7 +73,7 @@ reused for `linux-compatibility`; bump the prerelease number.
 .\scripts\version.ps1 -Action tag -Channel prerelease -PreLabel alpha
 .\scripts\version.ps1 -Action sync-notes
 .\scripts\update-vendor-cache.ps1 -DllPath 'x64\Zip Release\d3d11.dll' `
-  -Version 0.1.3-alpha.4 -Tag v0.1.3-alpha.4 -Channel prerelease
+  -Version 0.1.3-alpha.5 -Tag v0.1.3-alpha.5 -Channel prerelease
 ```
 
 ## Related

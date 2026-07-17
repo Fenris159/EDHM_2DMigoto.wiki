@@ -90,6 +90,32 @@ delays. See [Linux, Wine & Proton](Linux-Wine-and-Proton).
 
 ---
 
+## DX11 proxy and runtime safety
+
+The runtime hardening is transparent to EDHM and does not require additional
+`d3dx.ini` settings:
+
+- Device creation supports callers that request an immediate context without
+  also requesting the device pointer, and deferred-context references are
+  balanced on success and failure paths.
+- Temporary COM interfaces are released after rejected queries, while mirrored
+  context state is reset when the real D3D11 context clears its state.
+- Shader replacement validates DXBC section bounds before reading bytecode.
+- Region-hash invalidation covers every page touched by a resource update, and
+  asynchronous frame-analysis query tracking is synchronized.
+- Resource-release trackers are attached outside cache locks, and DLL shutdown
+  avoids non-trivial thread cleanup while the Windows loader lock is held.
+- The proxy forwards the documented
+  `CreateDirect3D11DeviceFromDXGIDevice` and
+  `CreateDirect3D11SurfaceFromDXGISurface` interop exports. Older runtimes that
+  do not provide them return `E_NOTIMPL`; private exports with undocumented ABIs
+  are not implemented from guessed signatures.
+
+These changes preserve genuine D3D11 objects and documented API contracts while
+reducing malformed-shader, stale-cache, reference-lifetime, and shutdown risks.
+
+---
+
 ## What we did **not** take from bo3b 1.4.9 wholesale
 
 1.4.9 is largely tooling + third-party bumps; useful crash fixes (e.g. ShaderRegex typo) are already in XXMI. Merging full 1.4.9 would reintroduce conflict with 2Dmigoto/XXMI. See project discussion / upstream history.

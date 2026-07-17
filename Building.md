@@ -57,11 +57,14 @@ users consume the same x64 artifact; see
 | Fact | Detail |
 |------|--------|
 | **Not** built by our C++ code | Microsoft redistributable |
-| Zip Release / Dependencies | Often copied from `Dependencies\d3dcompiler_47.dll` |
-| Some configs | `xcopy` from `$(WindowsSdkDir)redist\d3d\x64\` |
+| Release / Zip Release x64 | Copies the bundled x64 `Dependencies\d3dcompiler_47.dll` |
+| Debug x64 | Copies Dependencies, then the SDK x64 DLL into the target directory |
+| Win32 configurations | Copy Dependencies first, then overwrite with the SDK x86 DLL so the output architecture is correct |
 | EDHM stock package | Already includes a suitable MS `d3dcompiler_47.dll` |
 
 For smoke tests, prefer keeping **EDHM’s** compiler DLL and only replacing **`d3d11.dll`**.
+Elite Dangerous Odyssey uses the x64 build; Win32 configurations remain useful
+for compile validation and must not be packaged with an x64 compiler DLL.
 
 ## Optional post-build deploy
 
