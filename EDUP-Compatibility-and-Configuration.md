@@ -1,0 +1,179 @@
+# EDUP compatibility and configuration
+
+EDHM_2DMigoto supports running EDHM alongside
+[Elite Dangerous Unofficial Patch (EDUP)](https://github.com/characterecho-sean/ed-unofficial-patch).
+Use our normal release DLL as EDUP's renamed EDHM chain target. Each project
+keeps its own DLL: EDUP supplies its AA/upscaling features, and our runtime
+loads EDHM's HUD configuration, theme parameters and shader overrides.
+
+Use **EDHM_2DMigoto 0.1.4 or newer** for this guide. The repaired chain appeared
+in this fork's 0.1.4-beta.2; the optional reload-message control appeared in
+beta.3. The pairing was checked with **EDUP 0.22.1**. See the tested scope below
+when evaluating other EDUP releases or hardware combinations.
+
+## Recommended configuration
+
+### 1. Put both DLLs beside the game executable
+
+Exit the game, keep backups outside the product folder, and install EDHM's
+assets and EDUP's files using their own instructions. Download our x64 DLL from
+[EDHM_2DMigoto Releases](https://github.com/Fenris159/EDHM_2DMigoto/releases).
+Use this layout in the active Odyssey product folder:
+
+```text
+EliteDangerous64.exe
+d3d11.dll             EDUP's DLL
+d3d11_edhm.dll        our release's d3d11.dll, renamed
+d3dcompiler_47.dll    EDHM's/Microsoft's existing redistributable
+d3dx.ini             EDHM's root configuration
+EDHM-ini/            EDHM settings and themes
+ShaderFixes/          EDHM replacement shaders
+edvr.ini             EDUP shared configuration
+edvr-flat.ini        EDUP flat-profile configuration, if present
+```
+
+When updating our runtime in this arrangement, replace `d3d11_edhm.dll` and
+keep EDUP's `d3d11.dll` in place. Preserve EDUP's companion files and EDHM's
+shader/theme assets. Restart after replacing a DLL.
+
+### 2. Tell EDUP which DLL to load
+
+In the existing `[advanced]` section of **`edvr.ini`**, set:
+
+```ini
+[advanced]
+real_dll = d3d11_edhm.dll
+```
+
+EDUP 0.22.1 shares this value with the flat profile. If `edvr-flat.ini` has its
+own `real_dll`, that entry takes precedence for flat play; `real_dll=none`
+disables the chain for that profile. Remove an unintended flat override or
+give it the same DLL name. Keep your other EDUP settings.
+
+Choose AA/upscaling and VR settings through EDUP's own configuration and
+hardware requirements. The settings here establish the loader arrangement.
+They do not turn on a particular temporal engine.
+
+### 3. Configure the EDHM runtime
+
+Edit the existing sections in the root **`d3dx.ini`**:
+
+```ini
+[System]
+load_library_redirect = 0
+allow_platform_update = 1
+
+[Device]
+upscaling = 0
+```
+
+Leave `proxy_d3d11` empty/unset for this two-DLL arrangement. That option selects
+a backend below our DLL; pointing it back at EDUP would create a reverse link.
+`allow_platform_update=1` preserves the modern D3D11 interfaces used by EDUP.
+Our legacy `upscaling=0` setting leaves EDUP's separate AA/upscaling engine in
+charge of resolution processing.
+
+Keep EDHM's existing shader parameters, includes and theme settings, including
+its normal `ini_params` slot. Keep `auto_refresh_file_to_monitor` enabled for
+live EDHM theme changes.
+
+On Linux, retain the native-proxy setup described in
+[Linux, Wine & Proton](Linux-Wine-and-Proton). EDUP owns the game-local
+`d3d11.dll`; Proton supplies the lower D3D11/DXGI implementation from its prefix.
+
+### 4. Optional: hide refresh/reload messages
+
+To hide the custom `> Reloaded config` confirmation, add this to the existing
+**root `d3dx.ini` `[Logging]` section**:
+
+```ini
+[Logging]
+show_reload_message = 0
+```
+
+This hides the successful confirmation for manual and automatic config reloads.
+The reload still applies settings and updates GPU constants, and its completion
+remains in `d3d11_log.txt` when logging is enabled. The default is `1` (visible).
+
+To hide warning/notice overlays and their warning beep as well, use the separate
+option:
+
+```ini
+show_warnings = 0
+```
+
+The key is **`show_warnings`**, plural. `show_warning=0` is unrecognized and
+leaves the default enabled. The warning option alone leaves informational
+reload confirmations visible.
+
+Put these keys in the root file's existing section: these Logging options are
+read before included INIs load. Avoid adding a duplicate `[Logging]` section.
+Installing the new DLL requires restarting; subsequent changes to these keys
+can use the configured EDHM reload key.
+
+## Potential performance benefits
+
+Our [off-game comparison against original 3Dmigoto 1.4.9](https://github.com/Fenris159/EDHM_2DMigoto/blob/main/docs/develop-vs-original-3dmigoto.md)
+measured the earlier 0.1.4-beta.1 runtime in isolated EDHM-like workloads:
+
+| Workload | Observed result | Potential value alongside EDUP |
+| --- | --- | --- |
+| Changing HUD-like reference + draw, actual DLL, Windows WARP | 28.7% lower CPU submission cost | More CPU headroom for additional rendering work |
+| Same HUD-like workload, AMD RADV + Proton/DXVK | 30.0% lower CPU submission cost | Less driver/submission work in that workload |
+| Native HUD resource-view trace | 65 extra SRV creations avoided | Fewer view-creation operations |
+
+Those savings may help when the combined stack is limited by CPU/submission
+work. **Combined EDUP performance has not been measured.** These results are
+not FPS or VRAM measurements, and stable passive references cost more in the
+same comparison. Read the full report for the raw data, uncertainty intervals
+and workload limits. EDUP's own upscaling choices and GPU requirements remain
+separate from these runtime measurements.
+
+## Tested scope and shared interfaces
+
+| Evidence | What it establishes |
+| --- | --- |
+| Native Windows/MSVC/WARP checks, x64 and Win32 | Both creation APIs, early/lazy loading, repeated calls, combined proxy policies and safe fallback |
+| Official EDUP 0.22.1, native x64 startup check | The repaired inner DLL lets EDUP attach its device and activate its Present callback; the old fork build selected the chain but left EDUP inactive |
+| Rendered-notification and GPU readback checks | The quiet setting hides the green confirmation while reload data and logging remain intact; warnings remain independently controllable |
+| Published beta.3 DLL beneath EDUP 0.22.1 on AMD/Proton 11.0/DXVK | The off-game quiet-reload check keeps EDUP's chain/Present path active and applies the new GPU values |
+| External tester's report about the earlier repaired build | The user relayed that EDUP and EDHM were working together in-game |
+
+The automated EDUP startup/quiet checks disable temporal AA to isolate loading
+and state handling. They do not certify every AA engine, physical NVIDIA/Intel
+GPU, VR headset, live-game transition, or additional injector combination.
+Both DLLs still touch shared D3D11 device/context, shader/resource and swap-chain
+interfaces. The repaired forwarding route preserves the two layers; it does
+not remove every shared hook.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| EDHM colors work, EDUP/F8 does not | Use the repaired runtime; confirm EDUP owns `d3d11.dll`, the renamed inner file exists, `real_dll` names it, and a flat override is not disabling it |
+| IniParams notice still appears | Check the plural key, root `[Logging]` section and the loaded DLL/config path in `d3d11_log.txt` |
+| Reload confirmation appears during ship transitions | The message records a reload; the timing alone does not identify its trigger. Check the file-watcher log entry below and the reload-key bindings |
+| Unexpected extra DLL in the chain | Review `proxy_d3d11` and old backups. On Windows the runtime can try `original_d3d11.dll` as a legacy backend; keep unintended backups outside the product directory |
+| EDUP is lost after a mod update/uninstall | Recheck which project owns each filename and follow EDUP's installation/removal instructions |
+
+The runtime reloads on its reload key, once during initialization, and when the
+configured theme signal file's timestamp changes. This log line identifies the
+watched-file path:
+
+```text
+auto_refresh_file_to_monitor changed - scheduling ReloadConfig
+```
+
+No direct EDHM reload request was found in EDUP 0.22.1's source. The tester's
+specific transition trigger remains unconfirmed without their log. Use
+`show_reload_message=0` to quiet the confirmation while retaining theme refresh.
+For startup diagnostics, keep `[Logging] enabled=1`, `calls=0`, and `debug=0`.
+
+## Sources and reproducible evidence
+
+- [EDUP 0.22.1 manual chain installation](https://github.com/characterecho-sean/ed-unofficial-patch/blob/v0.22.1/docs/manual-install.md#running-alongside-edhm-by-hand)
+- [EDUP shared/flat chain selection](https://github.com/characterecho-sean/ed-unofficial-patch/blob/v0.22.1/src/common/real_dll_choice.h)
+- [Proxy repair and review, PR #44](https://github.com/Fenris159/EDHM_2DMigoto/pull/44)
+- [Reload control and rendered-output checks, PR #45](https://github.com/Fenris159/EDHM_2DMigoto/pull/45)
+- [Source assessment and configuration](https://github.com/Fenris159/EDHM_2DMigoto/blob/main/docs/ed-unofficial-patch-compatibility.md)
+- [CPU/resource comparison and raw evidence](https://github.com/Fenris159/EDHM_2DMigoto/blob/main/docs/develop-vs-original-3dmigoto.md)

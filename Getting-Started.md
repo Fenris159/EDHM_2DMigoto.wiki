@@ -11,6 +11,10 @@ EDHM is **powered by 3Dmigoto-class `d3d11.dll`**. EDHM_2DMigoto produces a comp
 
 ### Drop-in replacement
 
+**Using EDUP as well?** Follow [EDUP Compatibility & Configuration](EDUP-Compatibility-and-Configuration).
+EDUP keeps the `d3d11.dll` name; our runtime is installed as `d3d11_edhm.dll`.
+The standalone replacement steps below apply when EDHM owns `d3d11.dll`.
+
 1. Install EDHM (and optionally EDHM_UI) as documented by those projects.
 2. Download **`d3d11.dll`** from [EDHM_2DMigoto Releases](https://github.com/Fenris159/EDHM_2DMigoto/releases) (or use `vendor/edhm-runtime/` after clone with Git LFS).
 3. **Back up** the existing `d3d11.dll` in the **Odyssey product folder**.

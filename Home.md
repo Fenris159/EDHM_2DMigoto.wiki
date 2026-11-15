@@ -9,6 +9,7 @@ Developer documentation for **[EDHM_2DMigoto](https://github.com/Fenris159/EDHM_
 | I want to… | Page |
 |------------|------|
 | Install a prebuilt DLL into EDHM | [Getting Started](Getting-Started) |
+| Run EDHM with EDUP AA/upscaling | [EDUP Compatibility & Configuration](EDUP-Compatibility-and-Configuration) |
 | Configure Proton, Wine, or Flatpak Steam | [Linux, Wine & Proton](Linux-Wine-and-Proton) |
 | Compile from source | [Building](Building) |
 | Understand branches / repo layout | [Repository Layout](Repository-Layout), [Branches & Upstream](Branches-and-Upstream) |

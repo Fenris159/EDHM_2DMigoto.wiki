@@ -4,6 +4,7 @@
 - [Getting Started](Getting-Started)
 - [Linux, Wine & Proton](Linux-Wine-and-Proton)
 - [EDHM Integration](EDHM-Integration)
+- [EDUP Compatibility & Configuration](EDUP-Compatibility-and-Configuration)
 - [Troubleshooting](Troubleshooting)
 
 ## Configuration

@@ -22,7 +22,7 @@ Use [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https://ke
 
 Workflow: **CI** (`.github/workflows/ci.yml`)
 
-- Triggers: push or PR to `main`, plus manual `workflow_dispatch`
+- Triggers: PRs to `develop`/`main`, pushes to `main`, and manual `workflow_dispatch`
 - Meta checks: VERSION, CHANGELOG, CURRENT_RELEASE_NOTES, licenses
 - Windows MSBuild **Release \| x64** when `EDHM_2DMigoto.sln` exists
 - Uploads `d3d11.dll` artifact (14 days)
@@ -36,12 +36,12 @@ manually when a branch needs a hosted build before merge.
 
 | Input | Meaning |
 |-------|---------|
-| `branch` | `main` → stable · `develop` / `linux-compatibility` → pre-release |
+| `branch` | `main` → stable · `develop` → prerelease |
 | `version_action` | `use-current` / bump-patch / minor / major / prerelease |
 | `pre_label` | `beta` / `rc` / `alpha` |
 | `create_tag` | Create annotated SemVer tag |
 | `draft` | Draft release (skips vendor cache update) |
-| `update_vendor_cache` | Commit `vendor/edhm-runtime/` (default true) |
+| `update_vendor_cache` | Commit `vendor/edhm-runtime/` on develop; use false for protected main and update through a PR |
 
 GitHub shows two branch controls:
 
@@ -49,17 +49,18 @@ GitHub shows two branch controls:
 - The workflow's **branch** input selects the source that is checked out,
   tagged, built, and updated.
 
-Until the updated workflow exists on `main`, choose `linux-compatibility` in
-both controls for a Linux prerelease. Once `main` contains the workflow update,
-**Use workflow from** can remain on `main`.
+For protected `main`, first prepare stable `VERSION`, changelog and matching
+release notes on `develop`, then promote through a checked PR. Run Release with
+`use-current` and `update_vendor_cache=false`. Update the exact published DLL
+and cache metadata through a follow-up PR to `main`. Keep branch protection
+enabled. See the [protected-main procedure](https://github.com/Fenris159/EDHM_2DMigoto/blob/main/docs/releasing.md#stable-releases-with-protected-main).
 
-Tags are repository-wide. A tag already published from `develop` cannot be
-reused for `linux-compatibility`; bump the prerelease number.
+Tags are repository-wide; never reuse a published tag. The preserved
+`linux-compatibility` branch is a historical checkpoint, not a release channel.
 
 ### Outputs
 
 - GitHub Release assets: `d3d11.dll`, zip, `.sha256`
-- Linux setup guide included in the release ZIP
 - Optional commit to **`vendor/edhm-runtime/`** (DLL via Git LFS + VERSION / SOURCE_TAG / CHANNEL / RELEASE_URL)
 - Vendor cache update on the selected release branch
 
