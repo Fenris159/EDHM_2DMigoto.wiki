@@ -6,9 +6,9 @@ Use our normal release DLL as EDUP's renamed EDHM chain target. Each project
 keeps its own DLL: EDUP supplies its AA/upscaling features, and our runtime
 loads EDHM's HUD configuration, theme parameters and shader overrides.
 
-Use **EDHM_2DMigoto 0.1.4 or newer** for this guide. The repaired chain appeared
+Use **EDHM_2DMigoto 0.1.5 or newer** for this guide. The repaired chain appeared
 in this fork's 0.1.4-beta.2; the optional reload-message control appeared in
-beta.3. The pairing was checked with **EDUP 0.22.1**. See the tested scope below
+beta.3. The pairing was checked with **EDUP 0.22.1 and 0.22.2**. See the tested scope below
 when evaluating other EDUP releases or hardware combinations.
 
 ## Recommended configuration
@@ -16,14 +16,16 @@ when evaluating other EDUP releases or hardware combinations.
 ### 1. Put both DLLs beside the game executable
 
 Exit the game, keep backups outside the product folder, and install EDHM's
-assets and EDUP's files using their own instructions. Download our x64 DLL from
-[EDHM_2DMigoto Releases](https://github.com/Fenris159/EDHM_2DMigoto/releases).
+assets and EDUP's files using their own instructions. Download the ready-named
+x64 [d3d11_edhm.dll](https://github.com/Fenris159/EDHM_2DMigoto/releases/latest/download/d3d11_edhm.dll)
+from our latest stable release. It contains the same bytes as our ordinary
+`d3d11.dll`; no special runtime variant is required.
 Use this layout in the active Odyssey product folder:
 
 ```text
 EliteDangerous64.exe
 d3d11.dll             EDUP's DLL
-d3d11_edhm.dll        our release's d3d11.dll, renamed
+d3d11_edhm.dll        our release's ready-named EDUP asset
 d3dcompiler_47.dll    EDHM's/Microsoft's existing redistributable
 d3dx.ini             EDHM's root configuration
 EDHM-ini/            EDHM settings and themes
@@ -35,6 +37,13 @@ edvr-flat.ini        EDUP flat-profile configuration, if present
 When updating our runtime in this arrangement, replace `d3d11_edhm.dll` and
 keep EDUP's `d3d11.dll` in place. Preserve EDUP's companion files and EDHM's
 shader/theme assets. Restart after replacing a DLL.
+
+For installer/updater integration, read the permanent
+[latest stable manifest](https://github.com/Fenris159/EDHM_2DMigoto/releases/latest/download/edup-runtime.json),
+then fetch its tag-pinned `download_url` and verify `sha256` and `size_bytes`.
+The [EDUP vendor documentation](https://github.com/Fenris159/EDHM_2DMigoto/tree/main/vendor/edup-runtime)
+describes the schema and the repository mirror. Publishing this source does not
+by itself configure an EDUP updater to consume it.
 
 ### 2. Tell EDUP which DLL to load
 
@@ -136,7 +145,7 @@ separate from these runtime measurements.
 | Native Windows/MSVC/WARP checks, x64 and Win32 | Both creation APIs, early/lazy loading, repeated calls, combined proxy policies and safe fallback |
 | Official EDUP 0.22.1, native x64 startup check | The repaired inner DLL lets EDUP attach its device and activate its Present callback; the old fork build selected the chain but left EDUP inactive |
 | Rendered-notification and GPU readback checks | The quiet setting hides the green confirmation while reload data and logging remain intact; warnings remain independently controllable |
-| Published beta.3 DLL beneath EDUP 0.22.1 on AMD/Proton 11.0/DXVK | The off-game quiet-reload check keeps EDUP's chain/Present path active and applies the new GPU values |
+| Published stable 0.1.5 DLL beneath official EDUP 0.22.1 and 0.22.2 on AMD/Proton 11.0/DXVK | Off-game quiet-reload checks keep EDUP's chain/Present path active, apply the new GPU values, retain the reload log, and hide the confirmation pixels |
 | External tester's report about the earlier repaired build | The user relayed that EDUP and EDHM were working together in-game |
 
 The automated EDUP startup/quiet checks disable temporal AA to isolate loading
