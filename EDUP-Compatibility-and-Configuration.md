@@ -6,10 +6,12 @@ Use our normal release DLL as EDUP's renamed EDHM chain target. Each project
 keeps its own DLL: EDUP supplies its AA/upscaling features, and our runtime
 loads EDHM's HUD configuration, theme parameters and shader overrides.
 
-Use **EDHM_2DMigoto 0.1.6 or newer** for this guide. The repaired chain appeared
+Use **EDHM_2DMigoto 0.1.7 or newer** for this guide. The repaired chain appeared
 in this fork's 0.1.4-beta.2; the optional reload-message control appeared in
 beta.3. Version 0.1.6 fixes a quit-time resource-registry crash caused by a
-tracked resource outliving our globals. The pairing was checked with **EDUP
+tracked resource outliving our globals. Version 0.1.7 also preserves native
+D3D12 helper swap chains used by XeSS Frame Generation, avoiding an initialization
+failure caused by our D3D11 wrapper. The pairing was checked with **EDUP
 0.22.1 and 0.22.2**. See the tested scope below when evaluating other EDUP
 releases or hardware combinations.
 
@@ -147,8 +149,10 @@ separate from these runtime measurements.
 | Native Windows/MSVC/WARP checks, x64 and Win32 | Both creation APIs, early/lazy loading, repeated calls, combined proxy policies and safe fallback |
 | Official EDUP 0.22.1, native x64 startup check | The repaired inner DLL lets EDUP attach its device and activate its Present callback; the old fork build selected the chain but left EDUP inactive |
 | Rendered-notification and GPU readback checks | The quiet setting hides the green confirmation while reload data and logging remain intact; warnings remain independently controllable |
-| Published stable 0.1.6 DLL beneath official EDUP 0.22.1 and 0.22.2 on AMD/Proton 11.0/DXVK | Off-game quiet-reload checks keep EDUP's chain/Present path active, apply the new GPU values, retain the reload log, and hide the confirmation pixels |
+| Published stable 0.1.7 DLL beneath official EDUP 0.22.1 and 0.22.2 on AMD/Proton 11.0/DXVK | Off-game quiet-reload checks keep EDUP's chain/Present path active, apply the new GPU values, retain the reload log, and hide the confirmation pixels |
 | 0.1.6 native shutdown checks, x64 and Win32; official EDUP 0.22.2 on x64 | Real buffer/view release after registry destruction is safe; the actual product callback also completes after CRT teardown. Published 0.1.5 crashes in the matching late-callback control. These are off-game checks, not a live-game shutdown certification |
+| 0.1.7 real D3D12 WARP swap-chain checks, x64 and Win32 | HWND, legacy and composition chains keep `IDXGISwapChain4`, native dimensions and buffer count despite D3D11 overrides; CoreWindow errors keep the native HRESULT without the false DX12 notice; further D3D11 creations retain resource tracking |
+| Issue #52 reporter's RX 9070 XT / EDUP 0.22.2-13 test with their modified 0.1.5 build | The reporter observed working XeFG and EDHM colors with the patch incorporated into 0.1.7; this is external evidence rather than an in-game test of our published binary |
 | External tester's report about the earlier repaired build | The user relayed that EDUP and EDHM were working together in-game |
 
 The automated EDUP startup/quiet checks disable temporal AA to isolate loading
@@ -162,6 +166,7 @@ not remove every shared hook.
 
 | Symptom | Check |
 | --- | --- |
+| XeSS Frame Generation fails with `IDXGISwapChain4` / `0x80004002` / initialization `-17` | Use 0.1.7 or newer, which leaves EDUP's D3D12 helper swap chains unwrapped. Select the engine through EDUP's own supported configuration and hardware requirements |
 | EDHM colors work, EDUP/F8 does not | Use the repaired runtime; confirm EDUP owns `d3d11.dll`, the renamed inner file exists, `real_dll` names it, and a flat override is not disabling it |
 | IniParams notice still appears | Check the plural key, root `[Logging]` section and the loaded DLL/config path in `d3d11_log.txt` |
 | Reload confirmation appears during ship transitions | The message records a reload; the timing alone does not identify its trigger. Check the file-watcher log entry below and the reload-key bindings |
@@ -187,6 +192,8 @@ For startup diagnostics, keep `[Logging] enabled=1`, `calls=0`, and `debug=0`.
 - [EDUP 0.22.1 manual chain installation](https://github.com/characterecho-sean/ed-unofficial-patch/blob/v0.22.1/docs/manual-install.md#running-alongside-edhm-by-hand)
 - [EDUP shared/flat chain selection](https://github.com/characterecho-sean/ed-unofficial-patch/blob/v0.22.1/src/common/real_dll_choice.h)
 - [Proxy repair and review, PR #44](https://github.com/Fenris159/EDHM_2DMigoto/pull/44)
+- [D3D12 helper compatibility, issue #52](https://github.com/Fenris159/EDHM_2DMigoto/issues/52)
+- [D3D12 policy and test limits](https://github.com/Fenris159/EDHM_2DMigoto/blob/main/docs/d3d12-helper-swap-chains.md)
 - [Resource-registry shutdown repair, PR #49](https://github.com/Fenris159/EDHM_2DMigoto/pull/49)
 - [Shutdown lifetime contract and limits](https://github.com/Fenris159/EDHM_2DMigoto/blob/main/docs/resource-registry-shutdown.md)
 - [Reload control and rendered-output checks, PR #45](https://github.com/Fenris159/EDHM_2DMigoto/pull/45)
