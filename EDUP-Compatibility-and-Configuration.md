@@ -6,10 +6,12 @@ Use our normal release DLL as EDUP's renamed EDHM chain target. Each project
 keeps its own DLL: EDUP supplies its AA/upscaling features, and our runtime
 loads EDHM's HUD configuration, theme parameters and shader overrides.
 
-Use **EDHM_2DMigoto 0.1.5 or newer** for this guide. The repaired chain appeared
+Use **EDHM_2DMigoto 0.1.6 or newer** for this guide. The repaired chain appeared
 in this fork's 0.1.4-beta.2; the optional reload-message control appeared in
-beta.3. The pairing was checked with **EDUP 0.22.1 and 0.22.2**. See the tested scope below
-when evaluating other EDUP releases or hardware combinations.
+beta.3. Version 0.1.6 fixes a quit-time resource-registry crash caused by a
+tracked resource outliving our globals. The pairing was checked with **EDUP
+0.22.1 and 0.22.2**. See the tested scope below when evaluating other EDUP
+releases or hardware combinations.
 
 ## Recommended configuration
 
@@ -145,7 +147,8 @@ separate from these runtime measurements.
 | Native Windows/MSVC/WARP checks, x64 and Win32 | Both creation APIs, early/lazy loading, repeated calls, combined proxy policies and safe fallback |
 | Official EDUP 0.22.1, native x64 startup check | The repaired inner DLL lets EDUP attach its device and activate its Present callback; the old fork build selected the chain but left EDUP inactive |
 | Rendered-notification and GPU readback checks | The quiet setting hides the green confirmation while reload data and logging remain intact; warnings remain independently controllable |
-| Published stable 0.1.5 DLL beneath official EDUP 0.22.1 and 0.22.2 on AMD/Proton 11.0/DXVK | Off-game quiet-reload checks keep EDUP's chain/Present path active, apply the new GPU values, retain the reload log, and hide the confirmation pixels |
+| Published stable 0.1.6 DLL beneath official EDUP 0.22.1 and 0.22.2 on AMD/Proton 11.0/DXVK | Off-game quiet-reload checks keep EDUP's chain/Present path active, apply the new GPU values, retain the reload log, and hide the confirmation pixels |
+| 0.1.6 native shutdown checks, x64 and Win32; official EDUP 0.22.2 on x64 | Real buffer/view release after registry destruction is safe; the actual product callback also completes after CRT teardown. Published 0.1.5 crashes in the matching late-callback control. These are off-game checks, not a live-game shutdown certification |
 | External tester's report about the earlier repaired build | The user relayed that EDUP and EDHM were working together in-game |
 
 The automated EDUP startup/quiet checks disable temporal AA to isolate loading
@@ -163,6 +166,7 @@ not remove every shared hook.
 | IniParams notice still appears | Check the plural key, root `[Logging]` section and the loaded DLL/config path in `d3d11_log.txt` |
 | Reload confirmation appears during ship transitions | The message records a reload; the timing alone does not identify its trigger. Check the file-watcher log entry below and the reload-key bindings |
 | Unexpected extra DLL in the chain | Review `proxy_d3d11` and old backups. On Windows the runtime can try `original_d3d11.dll` as a legacy backend; keep unintended backups outside the product directory |
+| Crash while quitting with resources retained by another DLL | Use 0.1.6 or newer for the resource-registry lifetime repair. Keep the matching symbols ZIP and crash dump if a failure remains |
 | EDUP is lost after a mod update/uninstall | Recheck which project owns each filename and follow EDUP's installation/removal instructions |
 
 The runtime reloads on its reload key, once during initialization, and when the
@@ -183,6 +187,8 @@ For startup diagnostics, keep `[Logging] enabled=1`, `calls=0`, and `debug=0`.
 - [EDUP 0.22.1 manual chain installation](https://github.com/characterecho-sean/ed-unofficial-patch/blob/v0.22.1/docs/manual-install.md#running-alongside-edhm-by-hand)
 - [EDUP shared/flat chain selection](https://github.com/characterecho-sean/ed-unofficial-patch/blob/v0.22.1/src/common/real_dll_choice.h)
 - [Proxy repair and review, PR #44](https://github.com/Fenris159/EDHM_2DMigoto/pull/44)
+- [Resource-registry shutdown repair, PR #49](https://github.com/Fenris159/EDHM_2DMigoto/pull/49)
+- [Shutdown lifetime contract and limits](https://github.com/Fenris159/EDHM_2DMigoto/blob/main/docs/resource-registry-shutdown.md)
 - [Reload control and rendered-output checks, PR #45](https://github.com/Fenris159/EDHM_2DMigoto/pull/45)
 - [Source assessment and configuration](https://github.com/Fenris159/EDHM_2DMigoto/blob/main/docs/ed-unofficial-patch-compatibility.md)
 - [CPU/resource comparison and raw evidence](https://github.com/Fenris159/EDHM_2DMigoto/blob/main/docs/develop-vs-original-3dmigoto.md)
